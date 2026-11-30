@@ -1,0 +1,67 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.2vw, 40px);
+}
+
+.rail {
+  display: flex;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.railItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.railItem[aria-current='step'] {
+  color: var(--color-ink);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.railDone {
+  color: var(--color-success);
+  border-color: var(--color-success-line);
+  background: var(--color-success-soft);
+}
+
+.railIndex {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stepWrapper {
+  animation: fade-in var(--duration-fast) var(--ease-out) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

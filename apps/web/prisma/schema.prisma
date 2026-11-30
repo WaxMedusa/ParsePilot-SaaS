@@ -573,6 +573,19 @@ model BillingEvent {
   @@index([type])
 }
 
+model WaitlistEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String
+  planCode  String
+  source    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([email, planCode])
+  @@index([planCode])
+  @@index([createdAt])
+}
+
 // ---------------------------------------------------------------------------
 // Privacy, retention, audit
 // ---------------------------------------------------------------------------

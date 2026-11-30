@@ -99,20 +99,16 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg,
-    var(--trace-color) 0%,
-    var(--trace-color) var(--trace-length),
-    transparent var(--trace-length),
-    transparent 100%);
-  background-size: calc(var(--trace-length) + 100%) 100%;
-  background-position: -100% 0;
+  border: 2px solid var(--trace-color);
+  border-style: dashed;
+  border-width: 0 0 2px 0;
   animation: source-trace-blink var(--duration-base) var(--motion-ease-out) infinite linear;
   opacity: 0.7;
 }
 
 @keyframes source-trace-blink {
-  0% { background-position: -100% 0; }
-  100% { background-position: 0 0; }
+  0% { background-position: 0 0; }
+  100% { background-position: 100% 0; }
 }
 
 /* Version Ribbon - Folded corner animation for status badges */
@@ -183,9 +179,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: 
-    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 15%),
-    radial-gradient(circle at 90% 80%, rgba(0, 0, 0, 0.03) 0%, transparent 15%);
+  background-color: rgba(0, 0, 0, 0.02);
   opacity: 0.6;
   transform: skew(-1deg) translate(-5%, 3%);
   will-change: transform;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import styles from './ProofDrift.module.css';
 
@@ -63,9 +63,18 @@ const COLUMNS = [
  * A slow wall of the values, states and traces that leave the pipeline. Rows
  * drift as a single translated rail rather than one animation per row. The
  * band pauses while it is off screen.
+ * Keyboard navigation: roving tabindex through all rows across columns.
  */
 export function ProofDrift() {
   const section = useRef<HTMLElement>(null);
+  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [columnFocus, setColumnFocus] = useState(0);
+
+  // Flatten all rows for keyboard navigation
+  const allRows = COLUMNS.flatMap((column, colIndex) =>
+    column.rows.map((row, rowIndex) => ({ row, colIndex, rowIndex }))
+  );
 
   useEffect(() => {
     const node = section.current;
@@ -82,8 +91,115 @@ export function ProofDrift() {
     return () => observer.disconnect();
   }, []);
 
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    const maxIndex = allRows.length - 1;
+    let newIndex = focusedIndex;
+    let newColumn = columnFocus;
+
+    switch (event.key) {
+      case 'ArrowRight': {
+        event.preventDefault();
+        // Move to next column, same row if possible
+        const current = allRows[focusedIndex];
+        if (current && focusedIndex >= 0) {
+          const nextCol = current.colIndex + 1;
+          if (nextCol < COLUMNS.length) {
+            const targetRow = Math.min(current.rowIndex, COLUMNS[nextCol].rows.length - 1);
+            const targetIndex = allRows.findIndex(
+              (r) => r.colIndex === nextCol && r.rowIndex === targetRow
+            );
+            if (targetIndex >= 0) {
+              newIndex = targetIndex;
+              newColumn = nextCol;
+            }
+          }
+        }
+        break;
+      }
+      case 'ArrowLeft': {
+        event.preventDefault();
+        // Move to previous column, same row if possible
+        const current = allRows[focusedIndex];
+        if (current && focusedIndex >= 0) {
+          const prevCol = current.colIndex - 1;
+          if (prevCol >= 0) {
+            const targetRow = Math.min(current.rowIndex, COLUMNS[prevCol].rows.length - 1);
+            const targetIndex = allRows.findIndex(
+              (r) => r.colIndex === prevCol && r.rowIndex === targetRow
+            );
+            if (targetIndex >= 0) {
+              newIndex = targetIndex;
+              newColumn = prevCol;
+            }
+          }
+        }
+        break;
+      }
+      case 'ArrowDown': {
+        event.preventDefault();
+        newIndex = Math.min(maxIndex, focusedIndex + 1);
+        if (newIndex >= 0) newColumn = allRows[newIndex].colIndex;
+        break;
+      }
+      case 'ArrowUp': {
+        event.preventDefault();
+        newIndex = Math.max(0, focusedIndex - 1);
+        if (newIndex >= 0) newColumn = allRows[newIndex].colIndex;
+        break;
+      }
+      case 'Home': {
+        event.preventDefault();
+        newIndex = 0;
+        newColumn = 0;
+        break;
+      }
+      case 'End': {
+        event.preventDefault();
+        newIndex = maxIndex;
+        newColumn = allRows[maxIndex].colIndex;
+        break;
+      }
+      case 'Tab': {
+        // Allow natural tab flow but update our tracked focus
+        if (!event.shiftKey) {
+          newIndex = Math.min(maxIndex, focusedIndex + 1);
+        } else {
+          newIndex = Math.max(0, focusedIndex - 1);
+        }
+        if (newIndex >= 0) newColumn = allRows[newIndex].colIndex;
+        break;
+      }
+      default:
+        return;
+    }
+
+    if (newIndex !== focusedIndex) {
+      setFocusedIndex(newIndex);
+      setColumnFocus(newColumn);
+      // Focus the actual DOM element
+      requestAnimationFrame(() => {
+        rowRefs.current[newIndex]?.focus();
+      });
+    }
+  };
+
+  const handleRowFocus = (index: number) => {
+    setFocusedIndex(index);
+    setColumnFocus(allRows[index].colIndex);
+  };
+
+  const handleRowBlur = () => {
+    // Keep focusedIndex for roving tabindex but don't reset immediately
+  };
+
   return (
-    <section className={styles.section} ref={section} aria-label="Field vocabulary">
+    <section
+      className={`${styles.section} proof-drift`}
+      ref={section}
+      aria-label="Field vocabulary"
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+    >
       <div className="container">
         <Reveal className={styles.head}>
           <p className="kicker">Field vocabulary</p>
@@ -91,20 +207,38 @@ export function ProofDrift() {
         </Reveal>
       </div>
 
-      <div className={styles.window} aria-hidden="true">
+      <div className={styles.window} role="tree" aria-label="Pipeline field data">
         {COLUMNS.map((column, columnIndex) => (
-          <div key={columnIndex} className={styles.column}>
+          <div key={columnIndex} className={styles.column} role="treeitem" aria-label={`Column ${columnIndex + 1}`}>
             <ul
               className={column.reverse ? `${styles.track} ${styles.reverse}` : styles.track}
-              style={{ animationDuration: column.duration }}
+              style={{ animationDuration: column.duration } as React.CSSProperties}
+              role="group"
             >
-              {[...column.rows, ...column.rows].map((row, index) => (
-                <li key={`${index}-${row.code}`} className={styles.row}>
-                  <span className={styles.rowCode}>{row.code}</span>
-                  <span className={styles.rowValue}>{row.value}</span>
-                  <span className={styles.rowState} data-state={row.state} />
-                </li>
-              ))}
+              {column.rows.map((row, rowIndex) => {
+                const flatIndex = allRows.findIndex(
+                  (r) => r.colIndex === columnIndex && r.rowIndex === rowIndex
+                );
+                const isFocused = flatIndex === focusedIndex;
+                return (
+                  <li
+                    key={`${columnIndex}-${rowIndex}`}
+                    ref={(el) => { rowRefs.current[flatIndex] = el; }}
+                    className={`${styles.row} ${isFocused ? styles.rowFocused : ''}`}
+                    tabIndex={isFocused ? 0 : -1}
+                    onFocus={() => handleRowFocus(flatIndex)}
+                    onBlur={handleRowBlur}
+                    role="treeitem"
+                    aria-label={`${row.code}: ${row.value}, status ${row.state}`}
+                    data-column={columnIndex}
+                    data-row={rowIndex}
+                  >
+                    <span className={styles.rowCode}>{row.code}</span>
+                    <span className={styles.rowValue}>{row.value}</span>
+                    <span className={styles.rowState} data-state={row.state} />
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

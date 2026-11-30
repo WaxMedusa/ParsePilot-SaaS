@@ -1,0 +1,129 @@
+.stateText {
+  opacity: 0;
+  animation: premium-rise-soft var(--duration-choreographed) var(--ease-out-soft) both;
+  animation-delay: calc(var(--delay-narrative-features) + calc(var(--i) * 120ms));
+}
+
+.tick {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  animation: premium-tick var(--duration-base) var(--ease-overshoot) both;
+  animation-delay: calc(var(--delay-narrative-features) + calc(var(--i) * 120ms));
+}
+
+.tickFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-primary);
+  transform: scale(0);
+  animation: premium-pop var(--duration-base) var(--ease-overshoot) both;
+  animation-delay: calc(var(--delay-narrative-features) + calc(var(--i) * 120ms) + 200ms);
+}
+
+.logLine {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  opacity: 0;
+  animation: premium-rise-soft var(--duration-slow) var(--ease-out-spring) both;
+  animation-delay: calc(var(--delay-narrative-features) + calc(var(--i) * 120ms));
+}
+
+.logMark {
+  color: var(--color-primary);
+  margin-right: 8px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 0 20px 28px;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-border);
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.stepMarker {
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.stepTop {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.stepLine {
+  height: 1px;
+  background: var(--color-border);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-ink);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.body {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  max-width: 52ch;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stateText,
+  .tick,
+  .tickFill,
+  .logLine {
+    animation: none;
+    opacity: 1;
+  }
+}

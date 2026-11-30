@@ -5,7 +5,7 @@ import styles from './CtaBand.module.css';
 
 export function CtaBand() {
   return (
-    <section className={styles.section}>
+    <section className={`${styles.section} cta-band`}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.meta}>
           <span>10 / Begin</span>

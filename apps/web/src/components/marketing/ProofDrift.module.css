@@ -63,6 +63,20 @@
   gap: 4px 12px;
   padding: 7px clamp(10px, 1.3vw, 18px);
   border-bottom: 1px solid var(--color-border);
+  outline: none;
+}
+
+.row:focus-visible,
+.rowFocused {
+  background: var(--color-bg-elevated);
+  z-index: 1;
+}
+
+.row:focus-visible .rowCode,
+.rowFocused .rowCode,
+.row:focus-visible .rowValue,
+.rowFocused .rowValue {
+  color: var(--color-ink);
 }
 
 .rowCode {
