@@ -76,6 +76,9 @@ function subscriptionFields(subscription: SubscriptionLike) {
 async function planCodeForPrice(priceId: string | null): Promise<string | null> {
   if (!priceId) return null;
   const plan = await prisma.plan.findFirst({ where: { stripePriceId: priceId }, select: { code: true } });
+  if (!plan) {
+    logger.warn('stripe_price_unmapped', { priceId });
+  }
   return plan?.code ?? null;
 }
 

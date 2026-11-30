@@ -47,12 +47,12 @@ export function FeatureGrid() {
         <header className={styles.header}>
           <p className="kicker">03 / The operating layer</p>
           <div className={styles.headerGrid}>
-            <Reveal as="h2" className={styles.heading}>
+            <Reveal as="h2" className={styles.heading} direction="scale" intensity="elegant">
               Built for the <em className="serif">messy middle</em>
               <br />
               of document work.
             </Reveal>
-            <Reveal className={styles.headerCopy} delay={90}>
+            <Reveal className={styles.headerCopy} delay={90} direction="up" intensity="subtle">
               <p>
                 Extraction is the easy part to demo and the hard part to operate. ParsePilot is designed around the
                 operational details: retries, duplicates, review, corrections and the audit trail that a finance team
@@ -65,7 +65,14 @@ export function FeatureGrid() {
 
         <div className={styles.ledger}>
           {FEATURES.map((feature, index) => (
-            <Reveal as="article" key={feature.index} className={styles.row} delay={index * 55}>
+            <Reveal
+              as="article"
+              key={feature.index}
+              className={styles.row}
+              delay={index * 70}
+              direction="up"
+              intensity="elegant"
+            >
               <span className={styles.index}>{feature.index}</span>
               <h3 className={styles.title}>{feature.title}</h3>
               <p className={styles.body}>{feature.body}</p>
@@ -74,7 +81,7 @@ export function FeatureGrid() {
           ))}
         </div>
 
-        <Reveal className={styles.closing} delay={80}>
+        <Reveal className={styles.closing} delay={420} direction="up" intensity="subtle">
           <p>One pipeline records the value, the source and the decision.</p>
           <span>No black boxes / no silent overwrites</span>
         </Reveal>

@@ -1,12 +1,55 @@
 .reveal {
   transition:
-    opacity 680ms var(--ease-out) var(--reveal-delay, 0ms),
-    transform 820ms var(--ease-out) var(--reveal-delay, 0ms);
+    opacity var(--reveal-duration, 820ms) var(--ease-out-spring) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 820ms) var(--ease-out-spring) var(--reveal-delay, 0ms);
 }
 
 :global(html[data-motion='ready']) .reveal:not([data-revealed='true']) {
   opacity: 0;
-  transform: translate3d(0, var(--reveal-distance, 20px), 0);
+  transform:
+    translate3d(
+      calc(var(--reveal-distance, 20px) * var(--reveal-x, 0)),
+      calc(var(--reveal-distance, 20px) * var(--reveal-y, 1)),
+      0
+    )
+    scale(var(--reveal-scale, 1));
+}
+
+/* Direction helpers set the axis multipliers */
+.reveal[data-reveal-direction='up'] {
+  --reveal-x: 0;
+  --reveal-y: 1;
+  --reveal-scale: 1;
+}
+
+.reveal[data-reveal-direction='down'] {
+  --reveal-x: 0;
+  --reveal-y: -1;
+  --reveal-scale: 1;
+}
+
+.reveal[data-reveal-direction='left'] {
+  --reveal-x: 1;
+  --reveal-y: 0;
+  --reveal-scale: 1;
+}
+
+.reveal[data-reveal-direction='right'] {
+  --reveal-x: -1;
+  --reveal-y: 0;
+  --reveal-scale: 1;
+}
+
+.reveal[data-reveal-direction='scale'] {
+  --reveal-x: 0;
+  --reveal-y: 0;
+  --reveal-scale: 0.92;
+}
+
+.reveal[data-reveal-direction='none'] {
+  --reveal-x: 0;
+  --reveal-y: 0;
+  --reveal-scale: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

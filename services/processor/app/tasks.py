@@ -141,13 +141,40 @@ def generate_export(client: WebClient, job_id: str, context: dict[str, Any], cor
     if not export:
         raise PipelineError("export_missing", "The job has no export attached.")
 
-    dataset = client.export_rows(export["id"], correlation_id)
-    columns = list(dataset.get("columns") or [])
-    rows = list(dataset.get("rows") or [])
+    # Stream pages from the API to bound memory usage.
+    # Hard cap at 50,000 rows to protect worker memory.
+    MAX_EXPORT_ROWS = 50_000
+    page_size = 2000
+    cursor: str | None = None
+    columns: list[str] = []
+    all_rows: list[dict[str, Any]] = []
+    total_fetched = 0
+
+    while True:
+        dataset = client.export_rows(export["id"], correlation_id, page_size=page_size, cursor=cursor)
+        if not columns:
+            columns = list(dataset.get("columns") or [])
+        rows_page = list(dataset.get("rows") or [])
+        if not rows_page:
+            break
+
+        all_rows.extend(rows_page)
+        total_fetched += len(rows_page)
+        if total_fetched >= MAX_EXPORT_ROWS:
+            log.warning(
+                "export_row_cap_reached",
+                extra={"fields": {"jobId": job_id, "exportId": export["id"], "cap": MAX_EXPORT_ROWS}},
+            )
+            break
+
+        cursor = dataset.get("nextCursor")
+        if not cursor:
+            break
+
     if not columns:
         raise PipelineError("export_empty", "There are no columns to export.")
 
-    content, content_type = build_export(dataset.get("format") or export.get("format") or "csv", columns, rows)
+    content, content_type = build_export(dataset.get("format") or export.get("format") or "csv", columns, all_rows)
     target = client.export_upload_target(export["id"], content_type, correlation_id)
     headers = {str(key): str(value) for key, value in (target.get("headers") or {}).items()}
     headers.setdefault("Content-Type", content_type)
@@ -155,12 +182,12 @@ def generate_export(client: WebClient, job_id: str, context: dict[str, Any], cor
     client.complete_export(
         export["id"],
         settings.worker_id,
-        {"storageKey": target["storageKey"], "sizeBytes": len(content), "rowCount": len(rows)},
+        {"storageKey": target["storageKey"], "sizeBytes": len(content), "rowCount": len(all_rows)},
         correlation_id,
     )
     log.info(
         "export_generated",
-        extra={"fields": {"jobId": job_id, "exportId": export["id"], "rows": len(rows), "bytes": len(content)}},
+        extra={"fields": {"jobId": job_id, "exportId": export["id"], "rows": len(all_rows), "bytes": len(content)}},
     )
 
 

@@ -13,17 +13,17 @@ export function CtaBand() {
         </div>
 
         <div className={styles.grid}>
-          <Reveal as="h2" className={styles.heading}>
+          <Reveal as="h2" className={styles.heading} direction="scale" intensity="elegant">
             Give your finance team
             <br />
             <em className="serif">its afternoons back.</em>
           </Reveal>
-          <Reveal className={styles.actions} delay={100}>
+          <Reveal className={styles.actions} delay={100} direction="up" intensity="subtle">
             <p className={styles.body}>
               Upload a batch of invoices, watch the pipeline run, and export reviewed data as CSV — or XLSX on paid
               plans. The free plan includes 100 pages — enough to judge the output on your own documents.
             </p>
-            <ButtonLink href="/signup" variant="inverse" size="lg" iconAfter={<span aria-hidden="true">↗</span>}>
+            <ButtonLink href="/signup" variant="inverse" size="lg" iconAfter={<span aria-hidden="true">↗</span>} className="pressable">
               Create your workspace
             </ButtonLink>
             <Link href="/pricing" className={styles.secondary}>

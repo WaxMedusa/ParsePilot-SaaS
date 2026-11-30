@@ -122,6 +122,9 @@ def extract_text(data: bytes, mime_type: str, on_ocr: Callable[[], None] | None 
         try:
             image = Image.open(io.BytesIO(data))
             image.load()
+            # Determine page count for multi-frame images (e.g., multi-page TIFF)
+            page_count = getattr(image, "n_frames", 1)
+
             # Small receipt/invoice images are common. Upscaling before OCR
             # makes the date and tax columns legible without affecting large
             # scans; grayscale also removes palette noise from template images.
@@ -138,6 +141,6 @@ def extract_text(data: bytes, mime_type: str, on_ocr: Callable[[], None] | None 
                 "The OCR engine (tesseract) is not available in this worker image.",
                 category="provider",
             ) from error
-        return ExtractedText(pages=[text.strip()], ocr_used=True, page_count=1)
+        return ExtractedText(pages=[text.strip()], ocr_used=True, page_count=page_count)
 
     raise PipelineError("unsupported_file_type", f"Unsupported file type: {mime_type or 'unknown'}.")

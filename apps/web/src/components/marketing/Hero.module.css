@@ -19,7 +19,7 @@
 
 .inner {
   display: grid;
-  grid-template-columns: 45fr 55fr;
+  grid-template-columns: 44fr 56fr;
   column-gap: clamp(16px, 2.2vw, 34px);
   row-gap: clamp(36px, 4vw, 58px);
   position: relative;

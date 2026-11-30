@@ -23,11 +23,13 @@ class FakeExportClient:
         self.uploaded: tuple[str, bytes, dict[str, str]] | None = None
         self.completed: dict[str, object] | None = None
 
-    def export_rows(self, _export_id: str, _correlation_id: str):
+    def export_rows(self, _export_id: str, _correlation_id: str, page_size: int = 2000, cursor: str | None = None):
         return {
             "format": "csv",
             "columns": ["document_id", "total_amount"],
             "rows": [{"document_id": "doc-1", "total_amount": "12.50"}],
+            "nextCursor": None,
+            "hasMore": False,
         }
 
     def export_upload_target(self, _export_id: str, content_type: str, _correlation_id: str):

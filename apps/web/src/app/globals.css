@@ -140,16 +140,24 @@
 
   /* Narrative stagger delays (choreographed timeline) */
   --delay-narrative-hero: 0ms;
-  --delay-narrative-copy: 120ms;
-  --delay-narrative-cta: 180ms;
-  --delay-narrative-decorative: 240ms;
+  --delay-narrative-copy: 90ms;
+  --delay-narrative-features: 150ms;
+  --delay-narrative-cta: 210ms;
+  --delay-narrative-decorative: 300ms;
 
   /* Semantic animation delays for component coordination */
   --delay-stagger-first: 0ms;
-  --delay-stagger-second: 100ms;
-  --delay-stagger-third: 200ms;
-  --delay-stagger-fourth: 300ms;
-  --delay-stagger-fifth: 400ms;
+  --delay-stagger-second: 80ms;
+  --delay-stagger-third: 160ms;
+  --delay-stagger-fourth: 240ms;
+  --delay-stagger-fifth: 320ms;
+
+  /* Premium motion — spring/expressive easings. The expo-out is the signature
+     "expensive" ease: fast start, long, soft settle. The spring adds a
+     deliberate overshoot so elements feel weighted rather than linear. */
+  --ease-out-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Surfaces that read as a lifted panel in either theme. */
   --color-panel: #171816;
@@ -205,10 +213,10 @@ html[data-theme='dark'] {
   --color-border-strong: #3f3c37;
 
   /* Accent, re-tuned for a dark ground */
-  --color-accent: #e2701f;
-  --color-accent-strong: #f18b4f;
+  --color-accent: #f2945f;
+  --color-accent-strong: #ffaa44;
   --color-accent-deep: #c25808;
-  --color-accent-bright: #f2945f;
+  --color-accent-bright: #ffb86b;
   --color-accent-soft: #2b1b10;
   --color-primary: var(--color-accent);
   --color-primary-strong: var(--color-accent-strong);
@@ -487,6 +495,140 @@ pre {
 .rise-in-delay-1 { animation-delay: 0ms; }
 .rise-in-delay-2 { animation-delay: 120ms; }
 .rise-in-delay-3 { animation-delay: 180ms; }
+
+/* ==========================================================================
+   Premium motion
+   A step above the base rise-in: elements land with weight (spring overshoot)
+   and the whole page reads as one continuous choreography rather than a set
+   of independent fades. Every variant below collapses under reduced motion.
+   ========================================================================== */
+
+/* Entry: hero display — lines rise with a soft settle and slight letter
+   tracking tightening. Feels like the headline "pulls itself up". */
+.animate-entry-hero {
+  animation: premium-rise var(--duration-choreographed) var(--ease-out-soft) both;
+  animation-delay: var(--delay-narrative-hero);
+}
+
+/* Entry: supporting copy — shorter distance, quicker, no overshoot. */
+.animate-entry-copy {
+  animation: premium-rise-soft var(--duration-slow) var(--ease-out-spring) both;
+  animation-delay: var(--delay-narrative-copy);
+}
+
+/* Entry: feature rows — weighted spring landing with a visible overshoot. */
+.animate-entry-features {
+  animation: premium-rise-spring var(--duration-base) var(--ease-overshoot) both;
+  animation-delay: var(--delay-narrative-features);
+}
+
+/* Entry: call-to-action — small, confident pop-in. */
+.animate-entry-cta {
+  animation: premium-pop var(--duration-slow) var(--ease-overshoot) both;
+  animation-delay: var(--delay-narrative-cta);
+}
+
+/* Entry: decorative / secondary elements — gentle drift up, long settle. */
+.animate-entry-decorative {
+  animation: premium-rise-soft var(--duration-choreographed) var(--ease-out-soft) both;
+  animation-delay: var(--delay-narrative-decorative);
+}
+
+/* Micro-interaction: the CTA button "ink drop" — a subtle scale settle on
+   hover with a soft accent glow. Applied to primary CTAs. */
+.pressable {
+  transition:
+    transform var(--duration-fast) var(--ease-overshoot),
+    box-shadow var(--duration-slow) var(--ease-out);
+  will-change: transform;
+}
+
+.pressable:hover {
+  transform: translateY(-1px) scale(1.015);
+}
+
+.pressable:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: var(--duration-tiny);
+}
+
+/* Keyframes --------------------------------------------------------------- */
+
+/* Weighted rise: translate + scale settle. Element reads as lifting off the
+   page rather than sliding up a flat plane. */
+@keyframes premium-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Soft rise: pure translate with an expo-out settle. No scale so supporting
+   text stays crisp and doesn't feel bouncy. */
+@keyframes premium-rise-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Spring landing: overshoots the resting point then settles. For cards,
+   tiles and rows that should feel weighty and deliberate. */
+@keyframes premium-rise-spring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(0.97);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.006);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Pop: a compact, confident appearance — buttons, badges, small accents. */
+@keyframes premium-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A single glyph "ticks in": the small index / tick marks in grids draw in
+   with a quick scale then settle. */
+@keyframes premium-tick {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 /* Core animation keyframes */
 @keyframes rise-in {

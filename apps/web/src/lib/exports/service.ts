@@ -11,6 +11,14 @@ import { retentionConfig } from '../../config/retention';
 import { logger } from '../logger';
 import { recordExportRows } from '../billing/usage';
 
+/** Filter shape used for exports — matches document list filters. */
+export interface ExportFilters {
+  status?: string;
+  kind?: string;
+  dateFrom?: string; // ISO date string
+  dateTo?: string; // ISO date string
+}
+
 /**
  * Exports are generated asynchronously by the processing worker and stored in
  * private object storage. The API never builds files inside the request cycle.
@@ -40,6 +48,31 @@ export async function assertFormatAllowed(workspaceId: string, format: 'csv' | '
   }
 }
 
+function validateExportFilters(filters: Record<string, unknown>): ExportFilters {
+  const validated: ExportFilters = {};
+  if (filters.status !== undefined) {
+    if (typeof filters.status !== 'string') throw new Error('filters.status must be a string');
+    validated.status = filters.status;
+  }
+  if (filters.kind !== undefined) {
+    if (typeof filters.kind !== 'string') throw new Error('filters.kind must be a string');
+    validated.kind = filters.kind;
+  }
+  if (filters.dateFrom !== undefined) {
+    if (typeof filters.dateFrom !== 'string' || isNaN(Date.parse(filters.dateFrom))) {
+      throw new Error('filters.dateFrom must be a valid ISO date string');
+    }
+    validated.dateFrom = filters.dateFrom;
+  }
+  if (filters.dateTo !== undefined) {
+    if (typeof filters.dateTo !== 'string' || isNaN(Date.parse(filters.dateTo))) {
+      throw new Error('filters.dateTo must be a valid ISO date string');
+    }
+    validated.dateTo = filters.dateTo;
+  }
+  return validated;
+}
+
 export async function createExport(input: {
   workspaceId: string;
   userId: string;
@@ -49,12 +82,14 @@ export async function createExport(input: {
 }) {
   await assertFormatAllowed(input.workspaceId, input.format);
 
+  const validatedFilters = input.filters ? validateExportFilters(input.filters) : {};
+
   const exportRecord = await prisma.export.create({
     data: {
       workspaceId: input.workspaceId,
       requestedById: input.userId,
       format: input.format,
-      filters: (input.filters ?? {}) as Prisma.InputJsonValue,
+      filters: validatedFilters as Prisma.InputJsonValue,
     },
   });
 
@@ -103,19 +138,33 @@ export async function getExport(workspaceId: string, exportId: string) {
   return record;
 }
 
-/** Builds the export payload for the worker. Includes both original and edited values. */
-export async function buildExportDataset(workspaceId: string, exportId: string) {
+/** Builds a single page of export dataset rows for the worker. */
+export async function buildExportDatasetPage(
+  workspaceId: string,
+  exportId: string,
+  options: { pageSize?: number; cursor?: string | null } = {}
+) {
   const record = await getExport(workspaceId, exportId);
   if (record.status === 'expired') throw ApiError.conflict('This export has expired');
 
-  const documents = await listWorkspaceExtractionRows(workspaceId);
-  const fieldKeys = new Set<string>(FIELD_DEFINITIONS.map((definition) => definition.key));
-  for (const document of documents) {
-    for (const field of document.extractionRuns[0]?.fields ?? []) fieldKeys.add(field.fieldKey);
-  }
+  const filters = (record.filters as ExportFilters) ?? {};
+  const pageSize = Math.min(options.pageSize ?? 2000, 5000);
+  const cursor = options.cursor ?? undefined;
 
-  const rows: ExportRow[] = documents.map((document) => {
+  const result = await listWorkspaceExtractionRows(workspaceId, { limit: pageSize, cursor });
+  const fieldKeys = new Set<string>(FIELD_DEFINITIONS.map((definition) => definition.key));
+
+  const rows: ExportRow[] = [];
+  for (const document of result.documents) {
+    // Apply stored filters
+    if (filters.status && document.status !== filters.status) continue;
+    if (filters.kind && document.kind !== filters.kind) continue;
+    if (filters.dateFrom && document.createdAt < new Date(filters.dateFrom)) continue;
+    if (filters.dateTo && document.createdAt > new Date(filters.dateTo)) continue;
+
     const fields = document.extractionRuns[0]?.fields ?? [];
+    for (const field of fields) fieldKeys.add(field.fieldKey);
+
     const row: ExportRow = {
       document_id: document.id,
       file_name: document.originalName,
@@ -127,7 +176,7 @@ export async function buildExportDataset(workspaceId: string, exportId: string) 
       extraction_version: document.extractionRuns[0]?.version ?? null,
     };
     for (const key of fieldKeys) {
-      const field = fields.find((entry) => entry.fieldKey === key);
+      const field = fields.find((entry: { fieldKey: string }) => entry.fieldKey === key);
       if (!field) {
         row[key] = null;
         continue;
@@ -135,8 +184,8 @@ export async function buildExportDataset(workspaceId: string, exportId: string) 
       const resolved = resolveFieldValue(field);
       row[key] = key === 'line_items' && resolved ? resolved.slice(0, 8_000) : resolved;
     }
-    return row;
-  });
+    rows.push(row);
+  }
 
   const columns = [...EXPORT_BASE_COLUMNS, ...Array.from(fieldKeys)];
   return {
@@ -145,6 +194,8 @@ export async function buildExportDataset(workspaceId: string, exportId: string) 
     format: record.format,
     columns,
     rows,
+    nextCursor: result.nextCursor,
+    hasMore: result.hasMore,
     generatedFor: record.requestedById,
   };
 }

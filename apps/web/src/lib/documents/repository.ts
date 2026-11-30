@@ -1,4 +1,5 @@
 import { prisma } from '../prisma';
+import type { Prisma } from '@prisma/client';
 import { ApiError } from '../http/errors';
 
 /**
@@ -189,11 +190,48 @@ export async function updateFieldValue(params: {
   });
 }
 
-export async function listWorkspaceExtractionRows(workspaceId: string, limit = 20_000) {
-  return prisma.document.findMany({
-    where: { workspaceId, deletedAt: null, status: { in: ['completed', 'needs_review'] } },
-    orderBy: { createdAt: 'desc' },
-    take: limit,
+export interface DocumentWithExtraction {
+  id: string;
+  originalName: string;
+  status: string;
+  kind: string;
+  pageCount: number | null;
+  duplicateOfId: string | null;
+  createdAt: Date;
+  extractionRuns: Array<{
+    version: number;
+    fields: Array<{
+      fieldKey: string;
+      originalValue: string | null;
+      normalizedValue: string | null;
+      editedValue: string | null;
+      confidence: number | null;
+    }>;
+  }>;
+}
+
+export interface PaginatedDocumentsResult {
+  documents: DocumentWithExtraction[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+export async function listWorkspaceExtractionRows(
+  workspaceId: string,
+  options: { limit?: number; cursor?: string } = {}
+): Promise<PaginatedDocumentsResult> {
+  const { limit = 2000, cursor } = options;
+  const where = {
+    workspaceId,
+    deletedAt: null,
+    status: { in: ['completed', 'needs_review'] },
+    ...(cursor ? { id: { lt: cursor } } : {}),
+  } satisfies Prisma.DocumentWhereInput;
+
+  const documents = await prisma.document.findMany({
+    where,
+    orderBy: { id: 'desc' },
+    take: limit + 1, // fetch one extra to detect hasMore
     include: {
       extractionRuns: {
         orderBy: { version: 'desc' },
@@ -202,4 +240,10 @@ export async function listWorkspaceExtractionRows(workspaceId: string, limit = 2
       },
     },
   });
+
+  const hasMore = documents.length > limit;
+  if (hasMore) documents.pop();
+
+  const nextCursor = hasMore ? documents[documents.length - 1]?.id : null;
+  return { documents: documents as unknown as DocumentWithExtraction[], nextCursor, hasMore };
 }

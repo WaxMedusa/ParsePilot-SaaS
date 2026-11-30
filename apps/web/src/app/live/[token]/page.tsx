@@ -50,7 +50,7 @@ export default async function LiveExportPage({ params }: { params: Promise<{ tok
   try {
     // XLSX (and therefore this view) is a paid-plan entitlement.
     await assertFormatAllowed(workspaceId, 'xlsx');
-    data = await buildLiveExportData(workspaceId, PAGE_ROWS);
+    data = await buildLiveExportData(workspaceId, { pageSize: PAGE_ROWS });
   } catch (error) {
     if (error instanceof ApiError) notFound();
     throw error;

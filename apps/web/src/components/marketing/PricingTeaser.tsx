@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { PublicPlan } from '@/lib/billing/plans';
 import { formatCurrencyCents } from '@/lib/format';
+import { Reveal } from '@/components/motion/Reveal';
 import styles from './PricingTeaser.module.css';
 
 const ORDER = ['free', 'starter', 'growth'];
@@ -14,16 +15,16 @@ export function PricingTeaser({ plans }: { plans: PublicPlan[] }) {
         <header className={styles.header}>
           <p className="kicker">08 / Pricing</p>
           <div className={styles.headerGrid}>
-            <h2 className={styles.heading}>
+            <Reveal as="h2" className={styles.heading} direction="scale" intensity="elegant">
               Start small.
               <br />
               <em className="serif">Grow on pages, with your team.</em>
-            </h2>
-            <p className={styles.lede}>
+            </Reveal>
+            <Reveal className={styles.lede} delay={90} direction="up" intensity="subtle">
               Every plan includes the review queue, versioned extractions and private storage. Page limits are enforced
               server-side and reset at the start of each billing period; team seats are enforced when invitations are
               sent or accepted.
-            </p>
+            </Reveal>
           </div>
         </header>
 
@@ -37,11 +38,18 @@ export function PricingTeaser({ plans }: { plans: PublicPlan[] }) {
             <span />
           </div>
 
-          {visible.map((plan) => {
+          {visible.map((plan, index) => {
             const featured = plan.code === 'starter';
             const price = plan.priceCents === 0 ? 'Free' : formatCurrencyCents(plan.priceCents, plan.currency);
             return (
-              <article key={plan.code} className={`${styles.row} ${featured ? styles.featured : ''}`}>
+              <Reveal
+                key={plan.code}
+                as="article"
+                className={`${styles.row} ${featured ? styles.featured : ''}`}
+                delay={index * 90}
+                direction="up"
+                intensity={featured ? 'bold' : 'elegant'}
+              >
                 <div className={styles.identity}>
                   <div className={styles.nameRow}>
                     <h3 className={styles.planName}>{plan.name}</h3>
@@ -91,17 +99,17 @@ export function PricingTeaser({ plans }: { plans: PublicPlan[] }) {
                     <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
-              </article>
+              </Reveal>
             );
           })}
         </div>
 
-        <div className={styles.footerRow}>
+        <Reveal className={styles.footerRow} delay={320} direction="up" intensity="subtle">
           <p>Need a volume agreement or a signed DPA? Enterprise terms are available on request. Paid self-serve checkout opens when billing is configured.</p>
           <Link href="/pricing" className={styles.footerLink}>
             Compare all plans <span aria-hidden="true">↗</span>
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

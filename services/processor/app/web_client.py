@@ -153,11 +153,17 @@ class WebClient:
         )
 
     # --- exports ----------------------------------------------------------
-    def export_rows(self, export_id: str, correlation_id: str) -> dict[str, Any]:
+    def export_rows(
+        self, export_id: str, correlation_id: str, page_size: int = 2000, cursor: str | None = None
+    ) -> dict[str, Any]:
+        params = {"pageSize": str(page_size)}
+        if cursor:
+            params["cursor"] = cursor
         return self._request(
             "GET",
             f"/api/v1/internal/exports/{export_id}/rows",
             correlation_id=correlation_id,
+            params=params,
         )
 
     def export_upload_target(self, export_id: str, content_type: str, correlation_id: str) -> dict[str, Any]:
