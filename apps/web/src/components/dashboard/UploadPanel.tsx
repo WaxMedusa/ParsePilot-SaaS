@@ -7,101 +7,19 @@ import { FileText, Image as ImageIcon, X } from 'lucide-react';
 import { ensureCsrfToken } from '@/lib/client/csrf';
 import { optimizeImage, savedPercent } from '@/lib/client/image-tools';
 import { formatBytes } from '@/lib/format';
+import { createUploadStrategy } from './UploadStrategyFactory';
+import type { UploadState } from './UploadPanel.types';
 import styles from './UploadPanel.module.css';
-
-type UploadState = {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  previewUrl: string | null;
-  status: 'uploading' | 'done' | 'error';
-  progress: number;
-  /** Size before the browser re-encoded the image to WebP. */
-  optimizedFrom?: number | null;
-  message?: string;
-  documentId?: string;
-  duplicateOf?: string | null;
-};
 
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp';
 const PREVIEWABLE = /^image\/(png|jpeg|webp)$/i;
 
-type UploadResponse = {
-  data?: {
-    document?: { id: string; originalName: string };
-    duplicateOf?: { id: string; name: string } | null;
-  };
-  error?: { message?: string };
-};
-
-type UploadTarget = {
-  direct?: boolean;
-  uploadUrl?: string;
-  headers?: Record<string, string>;
-  storageKey?: string;
-};
-
-function parsePayload(text: string): UploadResponse | null {
-  try {
-    return JSON.parse(text) as UploadResponse;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Asks the API how to send this file. A deployment with private object
- * storage answers with a short-lived presigned PUT, which keeps the bytes off
- * the app host's request-body limit.
- */
-async function requestUploadTarget(headers: Record<string, string>, file: File): Promise<UploadTarget | null> {
-  try {
-    const response = await fetch('/api/v1/documents/upload-target', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { ...headers, 'content-type': 'application/json' },
-      body: JSON.stringify({ filename: file.name, sizeBytes: file.size, contentType: file.type || null }),
-    });
-    if (!response.ok) return null;
-    const payload = (await response.json()) as { data?: UploadTarget };
-    return payload.data ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** Sends the file straight to storage and reports upload progress. */
-function putToStorage(
-  url: string,
-  headers: Record<string, string>,
-  file: File,
-  onProgress: (percent: number) => void,
-): Promise<{ ok: boolean; message?: string }> {
-  return new Promise((resolve) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', url);
-    for (const [name, value] of Object.entries(headers)) {
-      try {
-        xhr.setRequestHeader(name, value);
-      } catch {
-        // Some providers refuse headers their signed token did not include.
-      }
-    }
-
-    xhr.upload.onprogress = (event) => {
-      if (!event.lengthComputable) return;
-      onProgress(Math.min(96, Math.round((event.loaded / event.total) * 96)));
-    };
-
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve({ ok: true });
-      else resolve({ ok: false, message: 'The file could not be uploaded. Try that file again.' });
-    };
-    xhr.onerror = () => resolve({ ok: false, message: 'Connection dropped. Try that file again.' });
-
-    xhr.send(file);
-  });
+function patchUpload(
+  setUploads: React.Dispatch<React.SetStateAction<UploadState[]>>,
+  id: string,
+  patch: Partial<UploadState>,
+) {
+  setUploads((current) => current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
 }
 
 export function UploadPanel({
@@ -132,10 +50,6 @@ export function UploadPanel({
     [],
   );
 
-  const patchUpload = useCallback((id: string, patch: Partial<UploadState>) => {
-    setUploads((current) => current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
-  }, []);
-
   const dismiss = useCallback((id: string) => {
     setUploads((current) => {
       const target = current.find((entry) => entry.id === id);
@@ -143,24 +57,6 @@ export function UploadPanel({
       return current.filter((entry) => entry.id !== id);
     });
   }, []);
-
-  const applyResult = useCallback(
-    (id: string, wasAccepted: boolean, payload: UploadResponse | null, fallback: string) => {
-      if (wasAccepted) {
-        const result = payload?.data;
-        patchUpload(id, {
-          status: 'done',
-          progress: 100,
-          documentId: result?.document?.id,
-          message: result?.document ? 'Queued' : 'Uploaded',
-          duplicateOf: result?.duplicateOf?.name ?? null,
-        });
-      } else {
-        patchUpload(id, { status: 'error', progress: 100, message: payload?.error?.message ?? fallback });
-      }
-    },
-    [patchUpload],
-  );
 
   const uploadFile = useCallback(
     async (file: File, id: string) => {
@@ -171,66 +67,38 @@ export function UploadPanel({
         ...(csrf ? { 'x-csrf-token': csrf } : {}),
       };
 
-      // With object storage the bytes go browser → bucket through a presigned
-      // PUT, then the API validates the stored object and queues it. Local
-      // development storage uses the multipart request instead.
-      const target = await requestUploadTarget(requestHeaders, file);
-      if (target?.direct && target.uploadUrl && target.storageKey) {
-        const sent = await putToStorage(target.uploadUrl, target.headers ?? {}, file, (percent) =>
-          patchUpload(id, { progress: percent }),
+      try {
+        const strategy = await createUploadStrategy(workspaceId, requestHeaders, file);
+        const result = await strategy.upload(file, (percent) =>
+          patchUpload(setUploads, id, { progress: percent }),
         );
-        if (!sent.ok) {
-          patchUpload(id, { status: 'error', progress: 100, message: sent.message });
-          return;
+
+        if (result.ok) {
+          const documentId = result.payload?.data?.document?.id;
+          const duplicateOf = result.payload?.data?.duplicateOf?.name ?? null;
+          patchUpload(setUploads, id, {
+            status: 'done',
+            progress: 100,
+            documentId,
+            message: result.message || 'Queued',
+            duplicateOf,
+          });
+        } else {
+          patchUpload(setUploads, id, {
+            status: 'error',
+            progress: 100,
+            message: result.message || 'The upload was not accepted. Try that file again.',
+          });
         }
-
-        const response = await fetch('/api/v1/documents', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { ...requestHeaders, 'content-type': 'application/json' },
-          body: JSON.stringify({ storageKey: target.storageKey, filename: file.name }),
-        }).catch(() => null);
-        const payload = response ? parsePayload(await response.text().catch(() => '')) : null;
-        applyResult(id, Boolean(response?.ok), payload, 'The upload was not accepted. Try that file again.');
-        return;
+      } catch {
+        patchUpload(setUploads, id, {
+          status: 'error',
+          progress: 100,
+          message: 'Connection dropped. Try that file again.',
+        });
       }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      await new Promise<void>((resolve) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/v1/documents');
-        xhr.withCredentials = true;
-        xhr.setRequestHeader('accept', 'application/json');
-        xhr.setRequestHeader('x-workspace-id', workspaceId);
-        if (csrf) xhr.setRequestHeader('x-csrf-token', csrf);
-
-        xhr.upload.onprogress = (event) => {
-          if (!event.lengthComputable) return;
-          const percent = Math.min(96, Math.round((event.loaded / event.total) * 96));
-          patchUpload(id, { progress: percent });
-        };
-
-        xhr.onload = () => {
-          applyResult(
-            id,
-            xhr.status >= 200 && xhr.status < 300,
-            parsePayload(xhr.responseText),
-            'Not accepted. Check the file and try again.',
-          );
-          resolve();
-        };
-
-        xhr.onerror = () => {
-          patchUpload(id, { status: 'error', progress: 100, message: 'Connection dropped. Try that file again.' });
-          resolve();
-        };
-
-        xhr.send(formData);
-      });
     },
-    [applyResult, patchUpload, workspaceId],
+    [workspaceId],
   );
 
   const uploadFiles = useCallback(
@@ -271,7 +139,7 @@ export function UploadPanel({
         // its size before it ever touches the network or our storage.
         const prepared = await optimizeImage(file, { maxDimension: 2200, quality: 0.82 });
         if (prepared.changed) {
-          patchUpload(id, {
+          patchUpload(setUploads, id, {
             size: prepared.optimizedBytes,
             optimizedFrom: prepared.originalBytes,
             type: 'image/webp',
@@ -285,7 +153,7 @@ export function UploadPanel({
       setBusy(false);
       router.refresh();
     },
-    [maxUploadMb, patchUpload, router, uploadFile],
+    [maxUploadMb, router, uploadFile],
   );
 
   const onDrop = (event: React.DragEvent) => {

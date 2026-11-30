@@ -12,6 +12,13 @@ import { hashPassword } from '../src/lib/auth/password';
 const prisma = new PrismaClient();
 
 async function seedPlans() {
+  // Validate paid plans have Stripe price ID env vars configured
+  for (const plan of PLAN_SEEDS) {
+    if (plan.priceCents > 0 && plan.stripePriceIdEnv && !process.env[plan.stripePriceIdEnv]) {
+      console.warn(`[seed] WARNING: Paid plan "${plan.code}" (${plan.name}) has priceCents=${plan.priceCents} but env var "${plan.stripePriceIdEnv}" is not set. Subscription checkout will fail for this plan.`);
+    }
+  }
+
   for (const plan of PLAN_SEEDS) {
     const stripePriceId = plan.stripePriceIdEnv ? process.env[plan.stripePriceIdEnv] ?? null : null;
     await prisma.plan.upsert({

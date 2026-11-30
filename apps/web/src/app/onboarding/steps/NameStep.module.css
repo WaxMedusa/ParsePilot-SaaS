@@ -5,6 +5,9 @@
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -74,30 +77,13 @@
   align-items: center;
   gap: 12px;
   margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 .actionsNote {
   font-size: var(--text-xs);
   color: var(--color-faint);
-}
-
-.textLink {
-  background: none;
-  border: none;
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0;
-}
-
-.textLink:hover {
-  color: var(--color-text);
-}
-
-.textLink:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  width: 100%;
 }
 
 .notice {
@@ -117,16 +103,4 @@
   background: var(--color-danger-soft);
   color: var(--color-danger);
   border: 1px solid var(--color-danger);
-}
-
-.noticeInfo {
-  background: var(--color-info-soft);
-  color: var(--color-info);
-  border: 1px solid var(--color-info);
-}
-
-.noticeWarning {
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
-  border: 1px solid var(--color-warning);
 }

@@ -2,25 +2,27 @@
 
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { PROVIDERS, type ProviderId } from '@/config/ai-providers';
+import type { ProviderPreset } from '@/config/ai-providers';
 import styles from './AiProviderStep.module.css';
 
-type AiProviderStepProps = {
-  provider: ProviderId;
-  onProviderChange: (id: ProviderId) => void;
+export interface AiProviderStepProps {
+  provider: string;
+  onProviderChange: (id: string) => void;
   model: string;
-  onModelChange: (model: string) => void;
+  onModelChange: (value: string) => void;
   apiKey: string;
-  onApiKeyChange: (key: string) => void;
+  onApiKeyChange: (value: string) => void;
   canManageAi: boolean;
   encryptionAvailable: boolean;
   aiOn: boolean;
-  onSubmit: (key: string) => Promise<void>;
+  onSubmit: (key: string) => void;
   onSkip: () => void;
   onBack: () => void;
   busy: string | null;
   error: string | null;
-};
+  providers: Record<string, ProviderPreset>;
+  providersLoading: boolean;
+}
 
 export function AiProviderStep({
   provider,
@@ -37,11 +39,32 @@ export function AiProviderStep({
   onBack,
   busy,
   error,
+  providers,
+  providersLoading,
 }: AiProviderStepProps) {
-  const preset = PROVIDERS[provider];
+  const preset = providers[provider] || Object.values(providers)[0];
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const key = apiKey.trim();
+    if (key.length < 10) {
+      // Error handled in parent via onSubmit
+      onSubmit(key);
+      return;
+    }
+    onSubmit(key);
+  };
+
+  if (providersLoading) {
+    return (
+      <div className={styles.card} style={{ minHeight: '200px' }}>
+        <p className={styles.eyebrow}>Loading providers…</p>
+      </div>
+    );
+  }
 
   return (
-    <form className={styles.card} onSubmit={(e) => { e.preventDefault(); onSubmit(apiKey); }}>
+    <form className={styles.card} onSubmit={handleSubmit}>
       {error ? (
         <div className={`${styles.notice} ${styles.noticeDanger}`} role="alert">
           {error}
@@ -77,7 +100,7 @@ export function AiProviderStep({
           <fieldset className={styles.fieldSet}>
             <legend className={styles.label}>Provider</legend>
             <div className={styles.providers}>
-              {(Object.keys(PROVIDERS) as ProviderId[]).map((id) => (
+              {Object.entries(providers).map(([id, p]) => (
                 <label
                   key={id}
                   className={`${styles.provider} ${provider === id ? styles.providerActive : ''}`}
@@ -87,13 +110,10 @@ export function AiProviderStep({
                     name="provider"
                     value={id}
                     checked={provider === id}
-                    onChange={() => {
-                      onProviderChange(id);
-                      onModelChange('');
-                    }}
+                    onChange={() => onProviderChange(id)}
                   />
-                  <span className={styles.providerName}>{PROVIDERS[id].name}</span>
-                  <span className={styles.providerHint}>{PROVIDERS[id].hint}</span>
+                  <span className={styles.providerName}>{p.name}</span>
+                  <span className={styles.providerHint}>{p.hint}</span>
                 </label>
               ))}
             </div>

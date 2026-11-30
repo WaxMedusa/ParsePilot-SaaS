@@ -1,0 +1,396 @@
+/* =========================================================================
+   ParsePilot Motion System
+   Narrative-driven choreography with brand-specific motion patterns
+   ==========================================================================
+
+   Motion Philosophy:
+   - Staggered narrative flow: Hero headline → Copy → CTA → Decorative items
+   - Mechanical delays replaced with semantic animation variants
+   - Brand patterns: Source trace, Version ribbon, Confidence whisper, Paper texture
+   ========================================================================== */
+
+/* =========================================================================
+   CSS Custom Properties for Motion
+   ========================================================================== */
+
+:root {
+  /* Motion foundation */
+  --motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.3, 0, 0.5, 1);
+  --motion-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-subtle: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Duration tokens */
+  --duration-micro: 60ms;
+  --duration-tiny: 100ms;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-choreographed: 720ms;
+
+  /* Narrative stagger delays (choreographed timeline) */
+  --delay-narrative-hero: 0ms;
+  --delay-narrative-copy: 120ms;
+  --delay-narrative-cta: 180ms;
+  --delay-narrative-decorative: 240ms;
+
+  /* Semantic animation delays for component coordination */
+  --delay-stagger-first: 0ms;
+  --delay-stagger-second: 100ms;
+  --delay-stagger-third: 200ms;
+  --delay-stagger-fourth: 300ms;
+  --delay-stagger-fifth: 400ms;
+
+  /* Transform origins */
+  --origin-top-left: top left;
+  --origin-top-right: top right;
+  --origin-bottom-left: bottom left;
+  --origin-bottom-right: bottom right;
+  --origin-center: center;
+}
+
+/* =========================================================================
+   Semantic Type Roles (Typography)
+   ========================================================================== */
+
+:root {
+  /* Font stacks by role */
+  --font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-data: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+  --font-ui: 'Manrope Variable', 'Manrope', 'Instrument Sans Variable', ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Display font - Bold headlines */
+  --font-display-weight: 480;
+  --font-display-tracking: -0.065em;
+  --font-display-leading: 0.92;
+
+  /* Body font - Paragraphs and prose */
+  --font-body-weight: 420;
+  --font-body-leading: 1.62;
+
+  /* Data font - Numbers, code, structured content */
+  --font-data-weight: 400;
+  --font-data-tracking: -0.03em;
+
+  /* UI font - Buttons, labels, interface */
+  --font-ui-weight: 500;
+  --font-ui-leading: 1.4;
+}
+
+/* =========================================================================
+   Brand Motion Patterns
+   ========================================================================== */
+
+/* Source Trace - Animated dotted line connection effect */
+.source-trace {
+  position: relative;
+  --trace-length: 100%;
+  --trace-dasharray: 4 8;
+  --trace-color: var(--color-primary);
+}
+
+.source-trace::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--trace-color);
+  border-style: dashed;
+  border-width: 0 0 2px 0;
+  animation: source-trace-blink var(--duration-base) var(--motion-ease-out) infinite linear;
+  opacity: 0.7;
+}
+
+@keyframes source-trace-blink {
+  0% { background-position: 0 0; }
+  100% { background-position: 100% 0; }
+}
+
+/* Version Ribbon - Folded corner animation for status badges */
+.version-ribbon {
+  position: relative;
+  --ribbon-fold-size: 12px;
+  --ribbon-fold-color: var(--color-primary);
+}
+
+.version-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--ribbon-fold-size);
+  height: var(--ribbon-fold-size);
+  background: var(--ribbon-fold-color);
+  transform: rotate(45deg) translate(50%, -50%);
+  transition: transform var(--duration-fast) var(--motion-ease-out);
+}
+
+.version-ribbon:hover::after {
+  transform: rotate(45deg) translate(60%, -60%);
+}
+
+/* Confidence Whisper - Progressive disclosure on hover/focus */
+.confidence-whisper {
+  position: relative;
+  --whisper-opacity: 0;
+  --whisper-scale: 0.95;
+}
+
+.confidence-whisper::before {
+  content: attr(data-confidence);
+  position: absolute;
+  bottom: -24px;
+  left: 0;
+  padding: 6px 12px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  border-radius: var(--radius-xs);
+  opacity: var(--whisper-opacity);
+  transform: translateY(4px) scale(var(--whisper-scale));
+  transition:
+    opacity var(--duration-tiny) var(--motion-ease-out),
+    transform var(--duration-tiny) var(--motion-ease-out);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-subtle);
+  z-index: 10;
+}
+
+.confidence-whisper:hover::before,
+.confidence-whisper:focus::before {
+  --whisper-opacity: 1;
+  --whisper-scale: 1;
+}
+
+/* Paper Texture - Subtle grain overlay for tactile feel */
+.paper-texture {
+  position: relative;
+  overflow: hidden;
+}
+
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0.02);
+  opacity: 0.6;
+  transform: skew(-1deg) translate(-5%, 3%);
+  will-change: transform;
+}
+
+.paper-texture:hover::before {
+  opacity: 0.8;
+  transform: skew(-1deg) translate(-5%, 3%) scale(1.02);
+}
+
+/* =========================================================================
+   Semantic Animation Variants (Replace mechanical delay classes)
+   ========================================================================== */
+
+/* Entry animations - semantic variants for meaningful motion */
+.animate-entry-hero {
+  animation: rise-in var(--duration-choreographed) var(--motion-ease-out) both;
+  animation-delay: var(--delay-narrative-hero);
+}
+
+.animate-entry-copy {
+  animation: rise-in var(--duration-choreographed) var(--motion-ease-out) both;
+  animation-delay: var(--delay-narrative-copy);
+}
+
+.animate-entry-cta {
+  animation: rise-in var(--duration-choreographed) var(--motion-ease-out) both;
+  animation-delay: var(--delay-narrative-cta);
+}
+
+.animate-entry-decorative {
+  animation: rise-in var(--duration-choreographed) var(--motion-ease-out) both;
+  animation-delay: var(--delay-narrative-decorative);
+}
+
+/* Fade-in variants */
+.animate-fade-in {
+  animation: fade-in var(--duration-base) var(--motion-ease-out) both;
+}
+
+.animate-fade-in-slow {
+  animation: fade-in var(--duration-slow) var(--motion-ease-out) both;
+}
+
+.animate-fade-in-fast {
+  animation: fade-in var(--duration-fast) var(--motion-ease-out) both;
+}
+
+/* Scale-up variants */
+.animate-scale-up {
+  animation: scale-up var(--duration-base) var(--motion-ease-out) both;
+}
+
+.animate-scale-up-slow {
+  animation: scale-up var(--duration-slow) var(--motion-ease-out) both;
+}
+
+/* Slide variants */
+.animate-slide-up {
+  animation: slide-up var(--duration-base) var(--motion-ease-out) both;
+}
+
+.animate-slide-up-fast {
+  animation: slide-up var(--duration-fast) var(--motion-ease-out) both;
+}
+
+.animate-slide-left {
+  animation: slide-left var(--duration-base) var(--motion-ease-out) both;
+}
+
+.animate-slide-right {
+  animation: slide-right var(--duration-base) var(--motion-ease-out) both;
+}
+
+/* Staggered reveal for lists and grids */
+.reveal-stagger {
+  --stagger-index: 0;
+  animation: rise-in var(--duration-choreographed) var(--motion-ease-out) both;
+  animation-delay: calc(var(--stagger-index) * 80ms);
+}
+
+/* =========================================================================
+   Core Keyframes
+   ========================================================================== */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* =========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 1ms;
+    --duration-tiny: 1ms;
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-choreographed: 1ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .source-trace::before,
+  .paper-texture::before {
+    display: none;
+  }
+
+  .confidence-whisper::before {
+    display: none;
+  }
+}
+
+/* =========================================================================
+   Print Styles (Preserve content hierarchy without animation)
+   ========================================================================== */
+
+@media print {
+  :root {
+    --motion-ease-out: step-end;
+    --duration-base: 0ms;
+  }
+
+  .source-trace,
+  .confidence-whisper::before,
+  .paper-texture::before {
+    display: none;
+  }
+}

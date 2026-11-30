@@ -42,7 +42,7 @@ const FEATURES = [
 
 export function FeatureGrid() {
   return (
-    <section className={styles.section} id="product">
+    <section className={`${styles.section} feature-grid`} id="product">
       <div className="container">
         <header className={styles.header}>
           <p className="kicker">03 / The operating layer</p>

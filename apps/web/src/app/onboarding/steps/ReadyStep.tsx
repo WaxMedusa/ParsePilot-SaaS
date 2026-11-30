@@ -3,17 +3,17 @@
 import { Button } from '@/components/ui/Button';
 import styles from './ReadyStep.module.css';
 
-type ReadyStepProps = {
+export interface ReadyStepProps {
   firstName: string;
   savedName: string;
   aiOn: boolean;
   canManageAi: boolean;
   encryptionAvailable: boolean;
-  onFinish: () => Promise<void>;
+  onFinish: () => void;
   onAddKey: () => void;
   busy: string | null;
   error: string | null;
-};
+}
 
 export function ReadyStep({
   firstName,
@@ -35,7 +35,7 @@ export function ReadyStep({
       ) : null}
 
       <p className={styles.eyebrow}>Step 03 · Ready</p>
-      <h1 className={styles.title}>You're set up, {firstName}.</h1>
+      <h1 className={styles.title}>You&apos;re set up, {firstName}.</h1>
       <p className={styles.lede}>
         Upload an invoice, receipt, purchase order or statement and watch the pipeline run. Anything uncertain
         lands in your review queue rather than being guessed at.

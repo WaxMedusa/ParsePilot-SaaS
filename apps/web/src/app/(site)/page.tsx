@@ -5,6 +5,7 @@ import { Pipeline } from '@/components/marketing/Pipeline';
 import { ReviewSection } from '@/components/marketing/ReviewSection';
 import { UseCases } from '@/components/marketing/UseCases';
 import { ProofDrift } from '@/components/marketing/ProofDrift';
+import { SocialProof } from '@/components/marketing/SocialProof';
 import { TrustSection } from '@/components/marketing/TrustSection';
 import { PricingTeaser } from '@/components/marketing/PricingTeaser';
 import { Faq } from '@/components/marketing/Faq';
@@ -23,6 +24,7 @@ export default async function LandingPage() {
       <Pipeline />
       <ReviewSection />
       <UseCases />
+      <SocialProof />
       <ProofDrift />
       <TrustSection />
       <PricingTeaser plans={plans} />

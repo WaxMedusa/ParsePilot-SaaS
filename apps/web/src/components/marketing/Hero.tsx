@@ -24,7 +24,7 @@ const PROOF = [
 
 export function Hero() {
   return (
-    <section className={styles.hero}>
+    <section className={`${styles.hero} hero`}>
       <div className={`container ${styles.inner}`}>
         <Reveal as="div" className={styles.meta} direction="up" intensity="subtle">
           <p className="kicker">Document intelligence / 01</p>

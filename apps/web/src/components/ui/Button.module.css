@@ -111,3 +111,22 @@
   width: 14px;
   height: 14px;
 }
+
+/* Focus-visible ring for keyboard accessibility */
+.button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 5px var(--color-paper);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.danger:focus-visible,
+.inverse:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 5px var(--color-paper);
+}
+
+.ghost:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 5px var(--color-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

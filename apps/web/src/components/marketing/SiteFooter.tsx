@@ -12,6 +12,15 @@ const COLUMNS = [
       { href: '/pricing', label: 'Pricing' },
       { href: '/#faq', label: 'Questions' },
       { href: '/docs/api', label: 'API reference' },
+      { href: '/changelog', label: 'Changelog' },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { href: '/docs/api', label: 'API Reference' },
+      { href: '/docs', label: 'Documentation' },
+      { href: '/changelog', label: 'Changelog' },
     ],
   },
   {

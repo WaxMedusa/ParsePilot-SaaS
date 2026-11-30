@@ -3,15 +3,15 @@
 import { Button } from '@/components/ui/Button';
 import styles from './NameStep.module.css';
 
-type NameStepProps = {
+export interface NameStepProps {
   displayName: string;
-  onDisplayNameChange: (name: string) => void;
+  onDisplayNameChange: (value: string) => void;
   savedName: string;
   workspaceName: string;
-  onSubmit: (name: string) => Promise<void>;
+  onSubmit: (trimmedName: string) => void;
   busy: string | null;
   error: string | null;
-};
+}
 
 export function NameStep({
   displayName,
@@ -22,10 +22,14 @@ export function NameStep({
   busy,
   error,
 }: NameStepProps) {
-  const firstName = (savedName.trim().split(/\s+/)[0] || 'there').slice(0, 40);
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = displayName.trim();
+    onSubmit(trimmed);
+  };
 
   return (
-    <form className={styles.card} onSubmit={(e) => { e.preventDefault(); onSubmit(displayName); }}>
+    <form className={styles.card} onSubmit={handleSubmit}>
       {error ? (
         <div className={`${styles.notice} ${styles.noticeDanger}`} role="alert">
           {error}
