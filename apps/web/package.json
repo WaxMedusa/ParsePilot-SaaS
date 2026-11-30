@@ -36,7 +36,7 @@
     "react-dom": "19.1.10",
     "recharts": "2.15.4",
     "redis": "^4.7.1",
-    "stripe": "18.5.0",
+    "stripe": "23.2.0",
     "zod": "3.25.76"
   },
   "devDependencies": {
