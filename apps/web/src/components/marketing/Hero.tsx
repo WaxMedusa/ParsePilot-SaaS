@@ -40,25 +40,25 @@ export function Hero() {
             </span>
             <span className={styles.line}>
               <span className={styles.lineInner}>
-                can <em className="serif">trust.</em>
+                can <span className={styles.trust}>trust.</span>
               </span>
             </span>
           </h1>
           <p className={`${styles.description} rise-in rise-in-delay-1`}>
-            ParsePilot reads native PDFs and scans, extracts line-item detail, validates the arithmetic, and routes
-            anything uncertain to a human review queue. Every correction is versioned, and every value is traceable
-            back to the source document.
+            ParsePilot reads native PDFs and scans, extracts line-item detail, validates the arithmetic,
+            and routes anything uncertain to a human review queue. Every correction is versioned, and
+            every value is traceable back to the source document.
           </p>
           <div className={`${styles.actions} rise-in rise-in-delay-2`}>
             <ButtonLink href="/signup" size="lg" iconAfter={<span aria-hidden="true">↗</span>}>
               Start free — 100 pages
             </ButtonLink>
-            <Link href="/#pipeline" className={styles.textLink}>
+            <Link href="#pipeline" className={styles.textLink}>
               See the pipeline <span aria-hidden="true">↓</span>
             </Link>
           </div>
           <p className={`${styles.finePrint} rise-in rise-in-delay-3`}>
-            No credit card. Private storage. Delete documents at any time.
+            Start in seconds. Keep your data yours. No card until you&apos;re ready.
           </p>
         </div>
 

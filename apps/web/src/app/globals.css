@@ -1,6 +1,7 @@
 /* ==========================================================================
    ParsePilot design system
    Warm paper, ink, muted olive. Hairline rules instead of boxes. No gradients.
+   Motion system with narrative choreography.
    ========================================================================== */
 
 :root {
@@ -51,12 +52,35 @@
   --color-on-dark-faint: rgba(244, 242, 235, 0.38);
   --color-dark-line: rgba(244, 242, 235, 0.18);
 
-  /* Type */
+  /* Type - Semantic roles for typography */
   --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, -apple-system,
     BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
     Consolas, monospace;
+
+  /* Semantic font roles */
+  --font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-data: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+  --font-ui: 'Manrope Variable', 'Manrope', 'Instrument Sans Variable', ui-sans-serif, system-ui,
+    sans-serif;
+
+  --font-display-weight: 480;
+  --font-display-tracking: -0.055em;
+  --font-display-leading: 0.98;
+
+  --font-body-weight: 420;
+  --font-body-leading: 1.62;
+
+  --font-data-weight: 400;
+  --font-data-tracking: -0.03em;
+
+  --font-ui-weight: 500;
+  --font-ui-leading: 1.4;
 
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
@@ -104,10 +128,28 @@
   --shadow-raised: 0 16px 36px rgba(23, 24, 22, 0.08);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 
-  /* Motion */
+  /* Motion - Narrative choreography timeline */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in: cubic-bezier(0.3, 0, 0.5, 1);
+  --duration-micro: 60ms;
+  --duration-tiny: 100ms;
   --duration-fast: 140ms;
   --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-choreographed: 720ms;
+
+  /* Narrative stagger delays (choreographed timeline) */
+  --delay-narrative-hero: 0ms;
+  --delay-narrative-copy: 120ms;
+  --delay-narrative-cta: 180ms;
+  --delay-narrative-decorative: 240ms;
+
+  /* Semantic animation delays for component coordination */
+  --delay-stagger-first: 0ms;
+  --delay-stagger-second: 100ms;
+  --delay-stagger-third: 200ms;
+  --delay-stagger-fourth: 300ms;
+  --delay-stagger-fifth: 400ms;
 
   /* Surfaces that read as a lifted panel in either theme. */
   --color-panel: #171816;
@@ -293,7 +335,7 @@ pre {
   color: var(--color-on-dark);
 }
 
-:focus-visible {
+::focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
@@ -330,6 +372,7 @@ pre {
   font-family: var(--font-app);
 }
 
+/* Serif utility for emphasis - still available for special use */
 .serif {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -337,7 +380,7 @@ pre {
   letter-spacing: -0.025em;
 }
 
-.mono {
+.monospace {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
@@ -414,8 +457,38 @@ pre {
   top: var(--space-4);
 }
 
-/* A quiet entrance for editorial pages. Content remains visible if motion is
-   reduced or the browser does not support the animation. */
+/* ==========================================================================
+   Motion System
+   Narrative-driven choreography with semantic animation variants
+   ========================================================================== */
+
+/* Entry animations - semantic variants for meaningful motion */
+.animate-entry-hero {
+  animation: rise-in var(--duration-choreographed) var(--ease-out) both;
+  animation-delay: var(--delay-narrative-hero);
+}
+
+.animate-entry-copy {
+  animation: rise-in var(--duration-choreographed) var(--ease-out) both;
+  animation-delay: var(--delay-narrative-copy);
+}
+
+.animate-entry-cta {
+  animation: rise-in var(--duration-choreographed) var(--ease-out) both;
+  animation-delay: var(--delay-narrative-cta);
+}
+
+.animate-entry-decorative {
+  animation: rise-in var(--duration-choreographed) var(--ease-out) both;
+  animation-delay: var(--delay-narrative-decorative);
+}
+
+/* Narrative delay overrides - choreographed timeline */
+.rise-in-delay-1 { animation-delay: 0ms; }
+.rise-in-delay-2 { animation-delay: 120ms; }
+.rise-in-delay-3 { animation-delay: 180ms; }
+
+/* Core animation keyframes */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -427,22 +500,55 @@ pre {
   }
 }
 
-.rise-in {
-  animation: rise-in 720ms var(--ease-out) both;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.rise-in-delay-1 {
-  animation-delay: 80ms;
+@keyframes scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.rise-in-delay-2 {
-  animation-delay: 160ms;
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.rise-in-delay-3 {
-  animation-delay: 240ms;
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
+/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -460,9 +566,11 @@ pre {
   :root {
     --color-background: #fff;
   }
+
   body {
     background: #fff;
   }
+
   .no-print {
     display: none !important;
   }

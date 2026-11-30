@@ -97,7 +97,8 @@
   }
 }
 
-.headline em {
+.headline em,
+.trust {
   color: var(--color-primary);
   font-size: 1.04em;
   line-height: 0.8;

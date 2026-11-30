@@ -36,7 +36,7 @@ const STEPS = [
     code: 'validating',
     title: 'Validate and deduplicate',
     body: 'Dates, currencies and totals are normalised, arithmetic checked, and the document compared with earlier uploads.',
-    log: 'arithmetic balanced · no duplicate found · v03',
+    log: 'arithmetic balanced · no duplicate found',
   },
 ];
 
@@ -53,7 +53,7 @@ export function Pipeline() {
             <h2 className={styles.heading}>
               Six stages.
               <br />
-              <em className="serif">Every one observable.</em>
+              <span className={styles.emphasis}>Every one observable.</span>
             </h2>
             <p className={styles.lede}>
               Status strings are shared by the web application, the worker and the API. That means the timeline your
@@ -69,7 +69,6 @@ export function Pipeline() {
             <div className={styles.instrumentHead}>
               <div className={styles.instrumentId}>
                 <span className={styles.instrumentLabel}>Job / 9f3c…a41e</span>
-                <span className={styles.instrumentMeta}>v03 · worker eu-west-1</span>
               </div>
               <div className={styles.stateStack} aria-hidden="true">
                 {STEPS.map((step, index) => (
