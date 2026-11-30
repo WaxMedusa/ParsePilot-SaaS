@@ -35,7 +35,14 @@ export function PipelineStep({ step, index, view }: PipelineStepProps) {
 
     case 'track':
       return (
-        <li key={step.code} className={styles.step} style={style}>
+        <li
+          key={step.code}
+          className={styles.step}
+          style={style}
+          tabIndex={0}
+          role="listitem"
+          aria-label={`${step.title}: ${step.body}`}
+        >
           <span className={styles.stepMarker} aria-hidden="true" />
           <div className={styles.stepTop}>
             <span className={styles.number}>{String(index + 1).padStart(2, '0')}</span>

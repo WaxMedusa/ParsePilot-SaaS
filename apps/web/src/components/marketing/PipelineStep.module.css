@@ -118,6 +118,19 @@
   margin: 0;
 }
 
+/* Focus styles for keyboard navigation in track view */
+.step:focus-visible {
+  outline: none;
+}
+
+.step:focus-visible .stepMarker {
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 5px var(--color-paper);
+}
+
+.step:focus-visible .code {
+  box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 4px var(--color-paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stateText,
   .tick,

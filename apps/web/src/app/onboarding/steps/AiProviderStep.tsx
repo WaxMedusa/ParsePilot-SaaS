@@ -2,12 +2,12 @@
 
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { PROVIDERS, type ProviderId } from '@/config/ai-providers';
+import type { ProviderPreset } from '@/config/ai-providers';
 import styles from './AiProviderStep.module.css';
 
 export interface AiProviderStepProps {
-  provider: ProviderId;
-  onProviderChange: (id: ProviderId) => void;
+  provider: string;
+  onProviderChange: (id: string) => void;
   model: string;
   onModelChange: (value: string) => void;
   apiKey: string;
@@ -20,6 +20,8 @@ export interface AiProviderStepProps {
   onBack: () => void;
   busy: string | null;
   error: string | null;
+  providers: Record<string, ProviderPreset>;
+  providersLoading: boolean;
 }
 
 export function AiProviderStep({
@@ -37,10 +39,13 @@ export function AiProviderStep({
   onBack,
   busy,
   error,
+  providers,
+  providersLoading,
 }: AiProviderStepProps) {
+  const preset = providers[provider] || Object.values(providers)[0];
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    const preset = PROVIDERS[provider];
     const key = apiKey.trim();
     if (key.length < 10) {
       // Error handled in parent via onSubmit
@@ -49,6 +54,14 @@ export function AiProviderStep({
     }
     onSubmit(key);
   };
+
+  if (providersLoading) {
+    return (
+      <div className={styles.card} style={{ minHeight: '200px' }}>
+        <p className={styles.eyebrow}>Loading providers…</p>
+      </div>
+    );
+  }
 
   return (
     <form className={styles.card} onSubmit={handleSubmit}>
@@ -87,7 +100,7 @@ export function AiProviderStep({
           <fieldset className={styles.fieldSet}>
             <legend className={styles.label}>Provider</legend>
             <div className={styles.providers}>
-              {(Object.keys(PROVIDERS) as ProviderId[]).map((id) => (
+              {Object.entries(providers).map(([id, p]) => (
                 <label
                   key={id}
                   className={`${styles.provider} ${provider === id ? styles.providerActive : ''}`}
@@ -99,8 +112,8 @@ export function AiProviderStep({
                     checked={provider === id}
                     onChange={() => onProviderChange(id)}
                   />
-                  <span className={styles.providerName}>{PROVIDERS[id].name}</span>
-                  <span className={styles.providerHint}>{PROVIDERS[id].hint}</span>
+                  <span className={styles.providerName}>{p.name}</span>
+                  <span className={styles.providerHint}>{p.hint}</span>
                 </label>
               ))}
             </div>
@@ -117,7 +130,7 @@ export function AiProviderStep({
               type="password"
               value={apiKey}
               onChange={(event) => onApiKeyChange(event.target.value)}
-              placeholder={PROVIDERS[provider].keyPlaceholder}
+              placeholder={preset.keyPlaceholder}
               autoComplete="off"
             />
             <span className={styles.hint}>
@@ -128,17 +141,17 @@ export function AiProviderStep({
           <div className={styles.keySteps}>
             <span className={styles.keyStepsTitle}>How to get this key</span>
             <ol className={styles.keyStepsList}>
-              {PROVIDERS[provider].steps.map((step) => (
+              {preset.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
             <a
               className={styles.keyStepsLink}
-              href={PROVIDERS[provider].href}
+              href={preset.href}
               target="_blank"
               rel="noreferrer noopener"
             >
-              {PROVIDERS[provider].linkLabel} ↗
+              {preset.linkLabel} ↗
             </a>
           </div>
 
@@ -148,10 +161,10 @@ export function AiProviderStep({
               className={styles.input}
               value={model}
               onChange={(event) => onModelChange(event.target.value)}
-              placeholder={PROVIDERS[provider].exampleModel}
+              placeholder={preset.exampleModel}
             />
             <span className={styles.hint}>
-              Example: {PROVIDERS[provider].exampleModel} — leave this blank to use it. Any model your key can
+              Example: {preset.exampleModel} — leave this blank to use it. Any model your key can
               use works here; the provider's docs list the exact names. A small, low-cost model is usually enough.
             </span>
           </label>

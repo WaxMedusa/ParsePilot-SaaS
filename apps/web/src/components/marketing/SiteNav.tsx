@@ -12,6 +12,7 @@ const LINKS = [
   { href: '/pricing', label: 'Pricing' },
   { href: '/security', label: 'Security' },
   { href: '/docs/api', label: 'API' },
+  { href: '/changelog', label: 'Changelog' },
 ];
 
 export function SiteNav() {

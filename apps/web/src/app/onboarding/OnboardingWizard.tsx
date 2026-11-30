@@ -53,7 +53,9 @@ export function OnboardingWizard({
     handleProviderChange,
     canManageAi: stepCanManageAi,
     encryptionAvailable: stepEncryptionAvailable,
-  } = useOnboardingWizard({
+  providers,
+  providersLoading,
+} = useOnboardingWizard({
     name,
     email,
     workspaceId,
@@ -112,6 +114,8 @@ export function OnboardingWizard({
               onBack={onBack}
               busy={busy}
               error={error}
+              providers={providers}
+              providersLoading={providersLoading}
             />
           ) : null}
         </Reveal>

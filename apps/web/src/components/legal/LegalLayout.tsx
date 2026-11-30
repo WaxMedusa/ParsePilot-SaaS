@@ -5,6 +5,7 @@ import { legalConfig, hasUnresolvedLegalPlaceholders, listOutstandingPlaceholder
 import { LEGAL_PAGES } from '@/content/legal';
 import { CookieSettingsButton } from '@/components/cookies/CookieSettingsButton';
 import { LegalPrintButton } from './LegalPrintButton';
+import { SecurityEmailBanner, SecurityEmailStatus } from './SecurityEmailBanner';
 import styles from './LegalLayout.module.css';
 
 function PlaceholderText({ text }: { text: string }) {
@@ -124,6 +125,9 @@ export function LegalLayout({ document }: { document: LegalDocument }) {
               </p>
             </div>
           )}
+
+          {/* Security email validation banner - shown on security page when email is not configured */}
+          {document.slug === 'security' && <SecurityEmailBanner />}
 
           <div className={styles.summary}>
             {document.summary.map((paragraph) => (
@@ -261,6 +265,7 @@ export function LegalLayout({ document }: { document: LegalDocument }) {
               </p>
               <p className={styles.footerText}>
                 Privacy: {legalConfig.privacyEmail} · Security: {legalConfig.securityEmail}
+                <SecurityEmailStatus />
               </p>
             </div>
             <div className={styles.related}>
